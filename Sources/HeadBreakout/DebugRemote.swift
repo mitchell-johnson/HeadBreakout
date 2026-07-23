@@ -1,5 +1,6 @@
 import AppKit
 import SpriteKit
+import AVFoundation
 
 /// Headless test harness, active only when launched with `--debug-remote <cmdfile>`.
 /// Polls the command file for appended lines:
@@ -67,9 +68,17 @@ final class DebugRemote {
         let sceneName = scene.map { String(describing: type(of: $0)) } ?? "nil"
         let win = skView?.window
         let occluded = win.map { !$0.occlusionState.contains(.visible) } ?? true
+        let auth = AVCaptureDevice.authorizationStatus(for: .video)
+        let device = AVCaptureDevice.default(for: .video)?.localizedName ?? "NONE"
+        let pose = HeadPose.shared
+        let faceAge = pose.lastFaceSeenAt > 0
+            ? String(format: "%.1fs", CACurrentMediaTime() - pose.lastFaceSeenAt) : "never"
         log("state: scene=\(sceneName) occluded=\(occluded) viewPaused=\(skView?.isPaused ?? false) "
             + "scenePaused=\(scene?.isPaused ?? false) appActive=\(NSApp.isActive) "
-            + "isKey=\(win?.isKeyWindow ?? false) camCtl=\(HeadPose.shared.cameraControlEnabled)")
+            + "isKey=\(win?.isKeyWindow ?? false) camCtl=\(pose.cameraControlEnabled)")
+        log("camera: auth=\(auth.rawValue) (0=notDet 1=restricted 2=denied 3=authorized) "
+            + "device=\(device) mode=\(pose.trackingMode) lastFaceSeen=\(faceAge) "
+            + "mask=\(pose.personMask != nil) obs=\(pose.latest != nil)")
     }
 
     private func presentCalibrationNoTransition() {

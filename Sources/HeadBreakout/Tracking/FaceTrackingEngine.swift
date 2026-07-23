@@ -42,8 +42,15 @@ final class FaceTrackingEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDe
             return
         }
         captureSession.addInput(input)
-        if (try? device.lockForConfiguration()) != nil {                 // best-effort 30fps lock
-            device.activeVideoMinFrameDuration = CMTime(value: 1, timescale: 30)
+        // Best-effort 30fps lock. Only assign when the active format supports
+        // it: external DAL cameras (e.g. Logitech C922) throw NSInvalidArgument
+        // from setActiveVideoMinFrameDuration for unsupported durations, and an
+        // ObjC exception on this queue aborts the process.
+        let want = CMTime(value: 1, timescale: 30)
+        let supportsWanted = device.activeFormat.videoSupportedFrameRateRanges
+            .contains { $0.minFrameDuration <= want && want <= $0.maxFrameDuration }
+        if supportsWanted, (try? device.lockForConfiguration()) != nil {
+            device.activeVideoMinFrameDuration = want
             device.unlockForConfiguration()
         }
         let output = AVCaptureVideoDataOutput()
