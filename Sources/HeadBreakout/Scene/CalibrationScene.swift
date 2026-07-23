@@ -176,6 +176,8 @@ final class CalibrationScene: SKScene {
             step = .done
         case 36, 76:                                       // Return — finish from the done screen
             if case .done = step { onDone?() }
+        case 3:                                            // F — toggle fullscreen
+            view?.window?.toggleFullScreen(nil)
         default:
             break
         }

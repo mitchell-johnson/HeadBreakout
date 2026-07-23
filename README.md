@@ -47,6 +47,7 @@ Ad-hoc signing can re-trigger the permission prompt after rebuilds; set a stable
 | Space | Serve the ball |
 | Return | Confirm / resume |
 | P | Pause / resume |
+| F | Toggle fullscreen (also ⌃⌘F or the green window button) |
 | K | Room calibration (from the menu) |
 | R | Recenter head mapping on your current position |
 | C | Toggle camera control on/off |

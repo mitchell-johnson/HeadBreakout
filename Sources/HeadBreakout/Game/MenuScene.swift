@@ -27,7 +27,7 @@ final class MenuScene: SKScene {
 
         buildLevelRow()
 
-        addLabel("←/→ Move · Space Serve · Return Confirm", font: Config.font, size: 16,
+        addLabel("←/→ Move · Space Serve · Return Confirm · F Fullscreen", font: Config.font, size: 16,
                  at: CGPoint(x: 512, y: 168), color: NSColor(white: 1, alpha: 0.6))
         addLabel("Jump when the ball drops for a FIREBALL · K Calibrate room · P Pause · C Camera",
                  font: Config.font, size: 16,
@@ -108,6 +108,8 @@ final class MenuScene: SKScene {
             onStartLevel?(selected)
         case 40:                                           // K — room calibration
             onCalibrate?()
+        case 3:                                            // F — toggle fullscreen
+            view?.window?.toggleFullScreen(nil)
         default:
             break
         }

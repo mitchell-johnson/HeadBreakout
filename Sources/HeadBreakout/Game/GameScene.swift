@@ -936,6 +936,8 @@ final class GameScene: SKScene, @preconcurrency SKPhysicsContactDelegate {
             if let obs = HeadPose.shared.latest, obs.hasPrimary { mappingCenter = obs.mirroredX }
         case 38:                                           // J — jump (accessibility/testing parity)
             handleJump()
+        case 3:                                            // F — toggle fullscreen
+            view?.window?.toggleFullScreen(nil)
         case 8:                                            // C — toggle camera control
             HeadPose.shared.cameraControlEnabled.toggle()
             if case .paused(.faceLost) = phase, !HeadPose.shared.isCameraActive {

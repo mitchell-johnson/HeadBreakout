@@ -16,10 +16,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let skView = SKView(frame: CGRect(origin: .zero, size: size))
         skView.preferredFramesPerSecond = 120            // ProMotion-aware; falls back to 60
         let win = NSWindow(contentRect: skView.frame,
-                           styleMask: [.titled, .closable, .miniaturizable],  // non-resizable (D11)
+                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
                            backing: .buffered, defer: false)
         win.isReleasedWhenClosed = false
         win.title = "HeadBreakout"
+        // Fullscreen & resize: the scene stays 1024×768 logical and aspectFit
+        // letterboxes; windowed resizing is held to 4:3 so bars only appear
+        // in fullscreen.
+        win.collectionBehavior.insert(.fullScreenPrimary)
+        win.contentAspectRatio = NSSize(width: 4, height: 3)
+        win.contentMinSize = NSSize(width: 640, height: 480)
         win.contentView = skView
         win.delegate = self
         win.center()
@@ -32,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         self.engine = engine
         let preview = CameraPreviewView(frame: Config.previewFrame,  // top-right, 192×144
                                         previewLayer: engine.makePreviewLayer())
+        preview.autoresizingMask = [.minXMargin, .minYMargin]        // stay glued top-right on resize
         skView.addSubview(preview)                       // sibling overlay above the Metal content
         self.preview = preview
 
@@ -109,6 +116,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         appMenu.addItem(withTitle: "Quit HeadBreakout",
                         action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
+        let viewItem = NSMenuItem()
+        mainMenu.addItem(viewItem)
+        let viewMenu = NSMenu(title: "View")
+        let fullScreen = NSMenuItem(title: "Toggle Full Screen",
+                                    action: #selector(NSWindow.toggleFullScreen(_:)),
+                                    keyEquivalent: "f")
+        fullScreen.keyEquivalentModifierMask = [.control, .command]
+        viewMenu.addItem(fullScreen)
+        viewItem.submenu = viewMenu
         NSApp.mainMenu = mainMenu
     }
 }
